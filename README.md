@@ -1,0 +1,66 @@
+# Zentils
+
+Zentils (Zen utilities) is a collection of keyboard tweaks for Zen Browser. Each file in [`tweaks/`](tweaks/) is a standalone userChromeJS script. Install either script or both.
+
+### Sidebar Tab Shortcuts
+
+**⌘1 through ⌘8 on Mac** and **Ctrl+1 through Ctrl+8 on Windows** select visible tabs in your current workspace, counting from the top of the sidebar below Essentials. Regular pinned tabs count. **⌘9 or Ctrl+9** selects the last eligible tab. If you press a number beyond the tab count, the shortcut selects the last eligible tab. If there are no eligible tabs, your selection stays where it is.
+
+Next/previous tab shortcuts and the Ctrl+Tab switcher also skip Essentials. Click an Essential to open it.
+
+### Site-first Shortcuts
+
+In a Google Docs document, **⌘⇧C on Mac** or **Ctrl+Shift+C on Windows** is available to the editor for Word count. Focus the document before pressing the shortcut. The rule applies only to document URLs on `docs.google.com`. Zen's usual bindings apply again when you switch away or navigate out of the document. [Google Docs shortcut reference](https://support.google.com/docs/answer/179738?hl=en)
+
+## 1. Download the files
+
+- Download [sidebar-shortcuts.uc.js](tweaks/sidebar-shortcuts.uc.js), [site-first-shortcuts.uc.js](tweaks/site-first-shortcuts.uc.js), or both. If GitHub shows the source, use **Download raw file**.
+- Download and extract [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig/archive/refs/heads/master.zip). The extracted folder contains `program` and `profile`. The scripts use fx-autoconfig to run inside Zen’s browser interface. See the [fx-autoconfig installation guide](https://github.com/MrOtherGuy/fx-autoconfig#install).
+
+If fx-autoconfig already works in your active Zen profile, skip to [step 3](#3-install-the-scripts-in-your-active-profile).
+
+## 2. Install the loader in the Zen application
+
+Copy **`config.js`** and the **`defaults`** folder from the extracted fx-autoconfig **`program`** folder into the location for your system.
+
+| System | Where to put the application files |
+| --- | --- |
+| macOS | In Finder, press **⌘⇧G**, enter `/Applications/Zen.app/Contents/Resources/`, and press Return. If you installed Zen elsewhere, right-click your copy of **Zen.app**, choose **Show Package Contents**, then open **Contents → Resources**. |
+| Windows | In File Explorer, open the folder containing **`zen.exe`**. To find it, right-click Zen in Windows Task Manager and choose **Open file location**. Put `config.js` next to `zen.exe`. |
+
+If `defaults` already exists, copy `config-prefs.js` from the downloaded `program/defaults/pref/` into the application’s existing `defaults/pref/` folder. If both loader files are already present, continue to step 3.
+
+## 3. Install the scripts in your active profile
+
+1. In Zen, enter `about:support` in the address bar. Under **Application Basics**, find **Profile Folder** or **Profile Directory**. Click **Show in Finder** on Mac or **Open Folder** on Windows. This opens the active profile, typically named something like `abcd1234.Default (release)`. [Zen’s profile-folder guide](https://docs.zen-browser.app/guides/live-editing)
+2. Open `chrome` inside that profile. Create `chrome` there if it’s missing. Copy **`utils`** from the extracted fx-autoconfig **`profile/chrome/`** into this folder if the loader’s profile files are missing.
+3. Inside the same profile’s `chrome` folder, open or create **`JS`** and copy your chosen `.uc.js` files there. Keep the `.uc.js` extension.
+
+Use the folder opened by `about:support`. It sits one level inside `Profiles`, so the sidebar script paths look like this.
+
+```text
+Mac      ~/Library/Application Support/zen/Profiles/<your profile>/chrome/JS/sidebar-shortcuts.uc.js
+Windows  %APPDATA%\zen\Profiles\<your profile>\chrome\JS\sidebar-shortcuts.uc.js
+```
+
+In that same `chrome` folder, you should also have `utils/boot.sys.mjs` and `utils/chrome.manifest`.
+
+## 4. Restart and check
+
+In Zen, go back to `about:support`, click **Clear startup cache…**, and confirm the restart. If you installed the sidebar script, open two regular tabs alongside an Essential. Press **⌘1** and **⌘2** on Mac or **Ctrl+1** and **Ctrl+2** on Windows. They should select the two regular tabs in sidebar order. Click the Essential to check that it still opens.
+
+If the first shortcut still opens an Essential, reopen the profile folder from `about:support` and check that both `JS` and `utils` are inside **`Profiles/<your profile>/chrome/`**. If you put them in **`Profiles/chrome/`**, copy them into the active profile’s `chrome` folder and clear the startup cache again.
+
+## Test or add a site rule
+
+With the site-first script installed, open an editable Google Doc and click in the document. Press **⌘⇧C** or **Ctrl+Shift+C**. The Word count dialog should open. Switch to another site and confirm the shortcut performs its usual Zen action there.
+
+To add a rule, edit the `rules` array in `site-first-shortcuts.uc.js`. Use an exact `origin`, a regular expression for the `path`, a lowercase character in `key`, the XUL `modifiers` (`accel` means Command on Mac or Ctrl on Windows), and the IDs of the conflicting Zen bindings in `browserKeys`. The script yields only bindings that match the rule's chord. After editing the installed copy, clear the startup cache and repeat the two-site check.
+
+## Remove a tweak
+
+Delete its `.uc.js` file from the active profile’s `chrome/JS/` folder, then clear the startup cache from `about:support` to restart.
+
+## License
+
+[MIT](LICENSE)
