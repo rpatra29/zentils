@@ -17,7 +17,11 @@
       path: /^\/document\/(?:u\/\d+\/)?d\//,
       key: "c",
       modifiers: ["accel", "shift"],
-      browserKeys: ["key_copyTabURL", isMac ? "key_inspectorMac" : "key_inspector"],
+      browserKeys: [
+        "zen-copy-url",
+        "key_copyTabURL",
+        isMac ? "key_inspectorMac" : "key_inspector",
+      ],
     },
   ];
 
