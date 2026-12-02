@@ -1,6 +1,6 @@
 # Zentils
 
-Zentils (Zen utilities) is a collection of keyboard tweaks for Zen Browser. Each file in [`tweaks/`](tweaks/) is a standalone userChromeJS script. Install either script or both.
+Zentils (Zen utilities) is a collection of keyboard tweaks for Zen Browser. Each file in [`tweaks/`](tweaks/) is a standalone userChromeJS script. Pick the tweaks you want to install.
 
 ### Sidebar Tab Shortcuts
 
@@ -12,9 +12,17 @@ Next/previous tab shortcuts and the Ctrl+Tab switcher also skip Essentials. Clic
 
 In a Google Docs document, **⌘⇧C on Mac** or **Ctrl+Shift+C on Windows** is available to the editor for Word count. Focus the document before pressing the shortcut. The rule applies only to document URLs on `docs.google.com`. Zen's usual bindings apply again when you switch away or navigate out of the document. [Google Docs shortcut reference](https://support.google.com/docs/answer/179738?hl=en)
 
+### Google Account Aliases
+
+1. Open Gmail in the account you want to save. Press **⌘L** on Mac or **Ctrl+L** on Windows, type `gmail save`, and press Enter.
+2. Confirm the email Zentils found in the Gmail tab title, or enter it yourself. Confirm the suggested alias or type your own. A `.edu` address suggests `school`.
+3. Type `gmail school` or `drive school` in the address bar to open that account. Google may prompt you to pick the account or sign in.
+
+Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `gmail save school` to start with a specific alias or `gmail forget school` to remove it. [Google Account Chooser URL format](https://github.com/google/site-kit-wp/issues/5453)
+
 ## 1. Download the files
 
-- Download [sidebar-shortcuts.uc.js](tweaks/sidebar-shortcuts.uc.js), [site-first-shortcuts.uc.js](tweaks/site-first-shortcuts.uc.js), or both. If GitHub shows the source, use **Download raw file**.
+- Download the scripts you want from [`tweaks/`](tweaks/). On GitHub, open the script and click **Download raw file**.
 - Download and extract [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig/archive/refs/heads/master.zip). The extracted folder contains `program` and `profile`. The scripts use fx-autoconfig to run inside Zen’s browser interface. See the [fx-autoconfig installation guide](https://github.com/MrOtherGuy/fx-autoconfig#install).
 
 If fx-autoconfig already works in your active Zen profile, skip to [step 3](#3-install-the-scripts-in-your-active-profile).
