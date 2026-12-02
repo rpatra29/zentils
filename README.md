@@ -28,7 +28,7 @@ Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `
 2. Follow a route such as **Dashboard → Psychology → Assignments** in the same tab at least twice. Leave the destination selected for four seconds each time. Return to the dashboard to start another run.
 3. Type a short word from the path or page title, such as `psych`, and press Enter. Choose the destination the first time. Enter the same word again to jump straight there.
 
-Type `learn debug` to see a tree of routes and how often each page was the destination. For a long tree, the full output is in the Browser Console after you run the command. Type `learn clear` to erase saved routes and aliases and turn learning off.
+Type `learn debug` and press Enter or click the Zentils result to see a tree of routes and how often each page was the destination. For a long tree, the full output is in the Browser Console after you run the command. Type `learn clear` to erase saved routes and aliases and turn learning off.
 
 The script keeps up to 100 recent routes in your local Zen profile. It learns on one HTTPS site at a time, from the selected tab, and skips private windows. It stores page titles and URL paths without query strings or fragments. Pick a site where the page paths work as direct links.
 

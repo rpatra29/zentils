@@ -186,22 +186,34 @@
     openPage(page.url);
   }
 
-  function onKey(event) {
-    const urlbar = window.gURLBar;
-    if (event.target !== urlbar?.inputField || event.key !== "Enter" || event.isComposing ||
-        event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  const commandLabels = {
+    site: "Start learning on this site",
+    debug: "Show navigation tree",
+    clear: "Clear learned routes and aliases",
+  };
 
-    const term = urlbar.inputField.value.trim().toLowerCase();
+  function findAction(input) {
+    const term = input.trim().toLowerCase();
     const command = /^learn (site|debug|clear)$/.exec(term)?.[1];
     const state = read();
-    const alias = /^[a-z][a-z0-9-]{2,31}$/.test(term);
-    const choices = alias ? suggestions(state.routes ?? [], term) : [];
-    const pinned = alias && state.aliases && Object.hasOwn(state.aliases, term);
-    if (!command && !pinned && !choices.length) return;
+    if (command) return { command, state, label: commandLabels[command] };
+    if (!/^[a-z][a-z0-9-]{2,31}$/.test(term)) return null;
 
-    event.preventDefault();
-    event.stopImmediatePropagation();
+    const pinned = state.aliases && Object.hasOwn(state.aliases, term);
+    const choices = pinned ? [] : suggestions(state.routes ?? [], term);
+    return pinned || choices.length
+      ? { term, state, choices, label: pinned ? `Open ${term}` : `Choose a destination for ${term}` }
+      : null;
+  }
+
+  function executeAction({ command, state, term, choices }) {
+    const urlbar = window.gURLBar;
     urlbar.handleRevert();
+    // Mark the floating new-tab session as completed so Zen drops its
+    // remembered search text before the next Cmd/Ctrl+T.
+    urlbar._zenHandleUrlbarClose?.(true, true);
+    urlbar.view.close({ elementPicked: true });
+    urlbar.blur();
 
     if (command === "site") {
       const url = URL.parse(browser.currentURI.spec);
@@ -232,6 +244,72 @@
     }
   }
 
+  function onKey(event) {
+    const urlbar = window.gURLBar;
+    if (event.target !== urlbar?.inputField || event.key !== "Enter" || event.isComposing ||
+        event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const action = findAction(urlbar.inputField.value);
+    if (!action) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    executeAction(action);
+  }
+
+  function registerActionResults() {
+    const { UrlbarProvider } = ChromeUtils.importESModule(
+      "moz-src:///browser/components/urlbar/UrlbarUtils.sys.mjs"
+    );
+    const { ProvidersManager } = ChromeUtils.importESModule(
+      "moz-src:///browser/components/urlbar/UrlbarProvidersManager.sys.mjs"
+    );
+    const { UrlbarShared } = ChromeUtils.importESModule(
+      "chrome://browser/content/urlbar/UrlbarShared.mjs"
+    );
+    const { UrlbarResult } = ChromeUtils.importESModule(
+      "chrome://browser/content/urlbar/UrlbarResult.mjs"
+    );
+    const name = `ZentilsLearnedAliases-${crypto.randomUUID()}`;
+    const provider = new class extends UrlbarProvider {
+      get name() { return name; }
+      get type() { return UrlbarShared.PROVIDER_TYPE.HEURISTIC; }
+
+      async isActive(query, controller) {
+        return controller?.browserWindow === window && !query.isPrivate &&
+          !query.searchMode && !!findAction(query.searchString);
+      }
+
+      getPriority() { return 10; }
+
+      async startQuery(query, add) {
+        const action = findAction(query.searchString);
+        if (!action) return;
+        add(this, new UrlbarResult({
+          type: UrlbarShared.RESULT_TYPE.OMNIBOX,
+          source: UrlbarShared.RESULT_SOURCE.ADDON,
+          heuristic: true,
+          payload: {
+            title: `Zentils · ${action.label}`,
+            content: "Run",
+            keyword: query.searchString,
+            icon: UrlbarShared.ICON.EXTENSION,
+          },
+        }));
+      }
+    }();
+
+    const manager = ProvidersManager.getInstanceForSap("urlbar");
+    manager.registerProvider(provider);
+    const urlbar = window.gURLBar;
+    const pickResult = urlbar.pickResult;
+    urlbar.pickResult = function (options) {
+      if (options.result.providerName !== name) return pickResult.call(this, options);
+      const action = findAction(options.result.payload.keyword);
+      if (action) executeAction(action);
+    };
+    window.addEventListener("unload", () => manager.unregisterProvider(provider), { once: true });
+  }
+
   const progress = {
     onLocationChange(selectedBrowser, webProgress, request, location, flags) {
       if (webProgress.isTopLevel && selectedBrowser === browser.selectedBrowser &&
@@ -254,4 +332,5 @@
     browser.removeTabsProgressListener(progress);
   }, { once: true });
   selectTab();
+  registerActionResults();
 })();
