@@ -19,6 +19,7 @@
   const maxPages = 4;
   const maxRoutes = 100;
   const minRuns = 2;
+  const aliasPattern = /^[a-z][a-z0-9-]{2,31}$/;
   const browser = window.gBrowser;
   let trail = [];
   let trailRevision;
@@ -140,23 +141,22 @@
     return lines;
   }
 
-  function suggestions(routes, term) {
-    const matches = page => (page.title + " " + new URL(page.url).pathname)
-      .toLowerCase().split(/[^a-z0-9]+/).some(word => word.startsWith(term));
-
-    const matching = routes.filter(route => route.count >= minRuns && route.pages.some(matches));
+  function suggestedRoutes(state) {
+    const repeated = (state.routes ?? []).filter(route => route.count >= minRuns);
+    const approved = new Set(Object.values(state.aliases ?? {}));
     const choices = new Map();
-    for (const route of matching) {
-      // Prefer the deeper destination over a repeatedly visited prefix.
-      const hasDeeperRoute = matching.some(other => other.pages.length > route.pages.length &&
+    for (const route of repeated) {
+      // A route ending at a course landing page is a prefix of the longer
+      // route to its assignments, even after the longer route is approved.
+      const hasDeeperRoute = repeated.some(other => other.pages.length > route.pages.length &&
         route.pages.every((page, index) => page.url === other.pages[index].url));
-      if (hasDeeperRoute) continue;
+      const destination = route.pages.at(-1).url;
+      if (hasDeeperRoute || approved.has(destination)) continue;
 
-      const page = route.pages.at(-1);
-      const previous = choices.get(page.url);
-      if (!previous || route.count > previous.count) choices.set(page.url, { page, count: route.count });
+      const previous = choices.get(destination);
+      if (!previous || route.count > previous.count) choices.set(destination, route);
     }
-    return [...choices.values()].sort((a, b) => b.count - a.count).slice(0, 5);
+    return [...choices.values()].sort((a, b) => b.count - a.count);
   }
 
   function openPage(url) {
@@ -164,49 +164,62 @@
     window.openTrustedLinkIn(url, "tab", { inBackground: false });
   }
 
-  function resolveAlias(term, state, choices) {
-    const pinned = state.aliases && Object.hasOwn(state.aliases, term) ? state.aliases[term] : null;
-    if (pinned && pageAddress(pinned, state.origin) === pinned) {
-      openPage(pinned);
+  function approveSuggestion(state) {
+    const choices = suggestedRoutes(state);
+    if (!choices.length) {
+      Services.prompt.alert(window, title, "No new suggestions. Repeat a route to teach Zentils another destination.");
       return;
     }
-    if (!choices.length) return;
 
-    const labels = choices.map(({ page, count }) =>
-      `${page.title || "Page"} · ${new URL(page.url).pathname} (${count} runs)`
+    const labels = choices.map(({ pages, count }) =>
+      pages.map(page => page.title || new URL(page.url).pathname).join(" → ") +
+      ` · ${new URL(pages.at(-1).url).pathname} (${count} runs)`
     );
     const selected = { value: 0 };
-    if (!Services.prompt.select(window, title, `Choose a destination for “${term}”.`, labels, selected)) return;
+    if (!Services.prompt.select(window, title, "Choose a route to approve.", labels, selected)) return;
 
-    const { page } = choices[selected.value];
+    const destination = choices[selected.value].pages.at(-1);
+    const field = { value: "" };
+    if (!Services.prompt.prompt(window, title,
+      `Type an alias for ${destination.title || new URL(destination.url).pathname}.`, field, null, {})) return;
+
+    const alias = field.value.trim().toLowerCase();
+    if (!aliasPattern.test(alias)) {
+      Services.prompt.alert(window, title, "Use 3–32 letters, numbers, or hyphens, starting with a letter.");
+      return;
+    }
+
     const current = read();
     if (current.revision !== state.revision) return;
-    current.aliases = { ...current.aliases, [term]: page.url };
+
+    const aliases = current.aliases ?? {};
+    if (Object.hasOwn(aliases, alias)) {
+      Services.prompt.alert(window, title, `“${alias}” is already in use.`);
+      return;
+    }
+    if (Object.values(aliases).includes(destination.url)) return;
+    current.aliases = { ...aliases, [alias]: destination.url };
     write(current);
-    openPage(page.url);
   }
 
   const commandLabels = {
     site: "Start learning on this site",
+    suggested: "Review suggested aliases",
     debug: "Show navigation tree",
     clear: "Clear learned routes and aliases",
   };
 
   function findAction(input) {
     const term = input.trim().toLowerCase();
-    const command = /^learn (site|debug|clear)$/.exec(term)?.[1];
+    const command = /^learn (site|suggested|debug|clear)$/.exec(term)?.[1];
     const state = read();
     if (command) return { command, state, label: commandLabels[command] };
-    if (!/^[a-z][a-z0-9-]{2,31}$/.test(term)) return null;
-
-    const pinned = state.aliases && Object.hasOwn(state.aliases, term);
-    const choices = pinned ? [] : suggestions(state.routes ?? [], term);
-    return pinned || choices.length
-      ? { term, state, choices, label: pinned ? `Open ${term}` : `Choose a destination for ${term}` }
-      : null;
+    if (!aliasPattern.test(term) || !state.aliases || !Object.hasOwn(state.aliases, term)) return null;
+    const url = state.aliases[term];
+    return pageAddress(url, state.origin) === url ? { url, label: `Open ${term}` } : null;
   }
 
-  function executeAction({ command, state, term, choices }) {
+  function executeAction({ command, state, url }) {
     const urlbar = window.gURLBar;
     urlbar.handleRevert();
     // Mark the floating new-tab session as completed so Zen drops its
@@ -226,6 +239,8 @@
         write({ origin: url.origin, revision: crypto.randomUUID(), routes: [], aliases: {} });
         selectTab();
       }
+    } else if (command === "suggested") {
+      approveSuggestion(state);
     } else if (command === "debug") {
       const lines = formatTree(state.routes ?? []);
       const header = state.origin ? `Learned paths for ${state.origin}` : "Open Canvas and type learn site to start.";
@@ -240,7 +255,7 @@
         resetTrail();
       }
     } else {
-      resolveAlias(term, state, choices);
+      openPage(url);
     }
   }
 
