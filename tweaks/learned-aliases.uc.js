@@ -1,0 +1,257 @@
+// ==UserScript==
+// @name           Learned Aliases
+// @description    Learn shortcuts from repeated navigation on a site you choose.
+// @include        main
+// ==/UserScript==
+
+(async () => {
+  await window.delayedStartupPromise;
+
+  const { PrivateBrowsingUtils } = ChromeUtils.importESModule(
+    "resource://gre/modules/PrivateBrowsingUtils.sys.mjs"
+  );
+  if (PrivateBrowsingUtils.isWindowPrivate(window)) return;
+
+  const pref = "zentils.learned-aliases";
+  const title = "Zentils · Learned Aliases";
+  const dwellMs = 4000;
+  const maxGapMs = 120000;
+  const maxPages = 4;
+  const maxRoutes = 100;
+  const minRuns = 2;
+  const browser = window.gBrowser;
+  let trail = [];
+  let trailRevision;
+  let timer;
+
+  function read() {
+    try {
+      return JSON.parse(Services.prefs.getStringPref(pref, "{}")) ?? {};
+    } catch {
+      return {};
+    }
+  }
+
+  function write(state) {
+    Services.prefs.setStringPref(pref, JSON.stringify(state));
+  }
+
+  function resetTrail() {
+    clearTimeout(timer);
+    trail = [];
+    trailRevision = undefined;
+  }
+
+  function pageAddress(spec, origin) {
+    const url = URL.parse(spec);
+    if (!url || url.origin !== origin) return null;
+
+    // Keep stable paths. Discard query strings and fragments, which can
+    // contain search terms, temporary credentials, or document state.
+    return url.origin + url.pathname;
+  }
+
+  function updateTitle(selectedBrowser) {
+    const page = trail.at(-1);
+    if (!page || page.url !== pageAddress(selectedBrowser.currentURI.spec, read().origin)) return;
+    const label = selectedBrowser.contentTitle?.trim();
+    if (label && label !== page.previousTitle) page.title = label.slice(0, 120);
+  }
+
+  function recordRoute(selectedBrowser) {
+    const state = read();
+    const last = trail.at(-1);
+    if (trail.length < 2 || state.revision !== trailRevision ||
+        selectedBrowser !== browser.selectedBrowser ||
+        last.url !== pageAddress(selectedBrowser.currentURI.spec, state.origin)) return;
+
+    updateTitle(selectedBrowser);
+    const pages = trail.map(({ url, title }) => ({ url, title }));
+    const routeId = JSON.stringify(pages.map(page => page.url));
+    const routes = state.routes ?? [];
+    const index = routes.findIndex(route => route.id === routeId);
+    const count = index === -1 ? 1 : routes.splice(index, 1)[0].count + 1;
+    routes.push({ id: routeId, pages, count });
+    state.routes = routes.slice(-maxRoutes);
+    write(state);
+  }
+
+  function visit(selectedBrowser, spec, starting = false) {
+    const state = read();
+    const url = pageAddress(spec, state.origin);
+    if (!url) {
+      resetTrail();
+      return;
+    }
+
+    const now = Date.now();
+    const previous = trail.at(-1);
+    if (state.revision !== trailRevision || now - previous?.time > maxGapMs) resetTrail();
+    if (trail.at(-1)?.url === url) return;
+    if (trail.some(page => page.url === url)) resetTrail();
+
+    clearTimeout(timer);
+    trailRevision = state.revision;
+    const pageTitle = selectedBrowser.contentTitle?.trim() ?? "";
+    trail.push({
+      url,
+      title: starting ? pageTitle.slice(0, 120) : "",
+      previousTitle: previous?.title,
+      time: now,
+    });
+    if (trail.length > maxPages) trail.shift();
+    timer = setTimeout(() => recordRoute(selectedBrowser), dwellMs);
+  }
+
+  function selectTab() {
+    resetTrail();
+    const selected = browser.selectedBrowser;
+    visit(selected, selected.currentURI.spec, true);
+  }
+
+  function formatTree(routes) {
+    const root = new Map();
+    for (const route of routes) {
+      let level = root;
+      for (const page of route.pages) {
+        if (!level.has(page.url)) {
+          level.set(page.url, { title: page.title, children: new Map(), ends: 0 });
+        }
+        const node = level.get(page.url);
+        if (page.title) node.title = page.title;
+        level = node.children;
+        if (page === route.pages.at(-1)) node.ends += route.count;
+      }
+    }
+
+    const lines = [];
+    function append(level, indent) {
+      const entries = [...level];
+      entries.forEach(([url, node], index) => {
+        const last = index === entries.length - 1;
+        const path = new URL(url).pathname;
+        const label = node.title ? `${node.title} · ${path}` : path;
+        lines.push(indent + (last ? "└─ " : "├─ ") + label +
+          (node.ends ? ` [${node.ends} endings]` : ""));
+        append(node.children, indent + (last ? "   " : "│  "));
+      });
+    }
+    append(root, "");
+    return lines;
+  }
+
+  function suggestions(routes, term) {
+    const matches = page => (page.title + " " + new URL(page.url).pathname)
+      .toLowerCase().split(/[^a-z0-9]+/).some(word => word.startsWith(term));
+
+    const matching = routes.filter(route => route.count >= minRuns && route.pages.some(matches));
+    const choices = new Map();
+    for (const route of matching) {
+      // Prefer the deeper destination over a repeatedly visited prefix.
+      const hasDeeperRoute = matching.some(other => other.pages.length > route.pages.length &&
+        route.pages.every((page, index) => page.url === other.pages[index].url));
+      if (hasDeeperRoute) continue;
+
+      const page = route.pages.at(-1);
+      const previous = choices.get(page.url);
+      if (!previous || route.count > previous.count) choices.set(page.url, { page, count: route.count });
+    }
+    return [...choices.values()].sort((a, b) => b.count - a.count).slice(0, 5);
+  }
+
+  function openPage(url) {
+    resetTrail();
+    window.openTrustedLinkIn(url, "tab", { inBackground: false });
+  }
+
+  function resolveAlias(term, state, choices) {
+    const pinned = state.aliases && Object.hasOwn(state.aliases, term) ? state.aliases[term] : null;
+    if (pinned && pageAddress(pinned, state.origin) === pinned) {
+      openPage(pinned);
+      return;
+    }
+    if (!choices.length) return;
+
+    const labels = choices.map(({ page, count }) =>
+      `${page.title || "Page"} · ${new URL(page.url).pathname} (${count} runs)`
+    );
+    const selected = { value: 0 };
+    if (!Services.prompt.select(window, title, `Choose a destination for “${term}”.`, labels, selected)) return;
+
+    const { page } = choices[selected.value];
+    const current = read();
+    if (current.revision !== state.revision) return;
+    current.aliases = { ...current.aliases, [term]: page.url };
+    write(current);
+    openPage(page.url);
+  }
+
+  function onKey(event) {
+    const urlbar = window.gURLBar;
+    if (event.target !== urlbar?.inputField || event.key !== "Enter" || event.isComposing ||
+        event.repeat || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+
+    const term = urlbar.inputField.value.trim().toLowerCase();
+    const command = /^learn (site|debug|clear)$/.exec(term)?.[1];
+    const state = read();
+    const alias = /^[a-z][a-z0-9-]{2,31}$/.test(term);
+    const choices = alias ? suggestions(state.routes ?? [], term) : [];
+    const pinned = alias && state.aliases && Object.hasOwn(state.aliases, term);
+    if (!command && !pinned && !choices.length) return;
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    urlbar.handleRevert();
+
+    if (command === "site") {
+      const url = URL.parse(browser.currentURI.spec);
+      if (url?.protocol !== "https:") {
+        Services.prompt.alert(window, title, "Open your Canvas site first, then type learn site.");
+      } else if (url.origin === state.origin) {
+        Services.prompt.alert(window, title, `Already learning on ${url.origin}.`);
+      } else if (Services.prompt.confirm(window, title,
+        `Learn navigation on ${url.origin}?${state.origin ? " This replaces the previous site's learned routes and aliases." : ""}`)) {
+        write({ origin: url.origin, revision: crypto.randomUUID(), routes: [], aliases: {} });
+        selectTab();
+      }
+    } else if (command === "debug") {
+      const lines = formatTree(state.routes ?? []);
+      const header = state.origin ? `Learned paths for ${state.origin}` : "Open Canvas and type learn site to start.";
+      if (lines.length) console.info("[Zentils] " + [header, ...lines].join("\n"));
+      const preview = lines.slice(0, 28);
+      if (lines.length > preview.length) preview.push("… Full tree in the Browser Console.");
+      Services.prompt.alert(window, title, [header, ...preview].join("\n") +
+        (state.origin && !lines.length ? "\nNo routes recorded yet." : ""));
+    } else if (command === "clear") {
+      if (Services.prompt.confirm(window, title, "Clear all learned routes and aliases and turn learning off?")) {
+        Services.prefs.clearUserPref(pref);
+        resetTrail();
+      }
+    } else {
+      resolveAlias(term, state, choices);
+    }
+  }
+
+  const progress = {
+    onLocationChange(selectedBrowser, webProgress, request, location, flags) {
+      if (webProgress.isTopLevel && selectedBrowser === browser.selectedBrowser &&
+          !(flags & Ci.nsIWebProgressListener.LOCATION_CHANGE_ERROR_PAGE)) {
+        visit(selectedBrowser, location.spec);
+      }
+    },
+  };
+
+  browser.addTabsProgressListener(progress);
+  browser.tabContainer.addEventListener("TabSelect", selectTab);
+  browser.tabContainer.addEventListener("TabAttrModified", event => {
+    if (event.target === browser.selectedTab && event.detail.changed.includes("label")) {
+      updateTitle(browser.selectedBrowser);
+    }
+  });
+  window.addEventListener("keydown", onKey, true);
+  window.addEventListener("unload", () => {
+    resetTrail();
+    browser.removeTabsProgressListener(progress);
+  }, { once: true });
+  selectTab();
+})();

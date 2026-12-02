@@ -12,6 +12,8 @@ Next/previous tab shortcuts and the Ctrl+Tab switcher also skip Essentials. Clic
 
 In a Google Docs document, **⌘⇧C on Mac** or **Ctrl+Shift+C on Windows** is available to the editor for Word count. Focus the document before pressing the shortcut. The rule applies only to document URLs on `docs.google.com`. Zen's usual bindings apply again when you switch away or navigate out of the document. [Google Docs shortcut reference](https://support.google.com/docs/answer/179738?hl=en)
 
+Gmail, Drive, and learned aliases all open their destinations in a new foreground tab.
+
 ### Google Account Aliases
 
 1. Open Gmail in the account you want to save. Press **⌘L** on Mac or **Ctrl+L** on Windows, type `gmail save`, and press Enter.
@@ -19,6 +21,16 @@ In a Google Docs document, **⌘⇧C on Mac** or **Ctrl+Shift+C on Windows** is 
 3. Type `gmail school` or `drive school` in the address bar to open that account. Google may prompt you to pick the account or sign in.
 
 Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `gmail save school` to start with a specific alias or `gmail forget school` to remove it. [Google Account Chooser URL format](https://github.com/google/site-kit-wp/issues/5453)
+
+### Learned Aliases
+
+1. Open your Canvas dashboard, type `learn site` in Zen’s address bar, and confirm the site.
+2. Follow a route such as **Dashboard → Psychology → Assignments** in the same tab at least twice. Leave the destination selected for four seconds each time. Return to the dashboard to start another run.
+3. Type a short word from the path or page title, such as `psych`, and press Enter. Choose the destination the first time. Enter the same word again to jump straight there.
+
+Type `learn debug` to see a tree of routes and how often each page was the destination. For a long tree, the full output is in the Browser Console after you run the command. Type `learn clear` to erase saved routes and aliases and turn learning off.
+
+The script keeps up to 100 recent routes in your local Zen profile. It learns on one HTTPS site at a time, from the selected tab, and skips private windows. It stores page titles and URL paths without query strings or fragments. Pick a site where the page paths work as direct links.
 
 ## 1. Download the files
 

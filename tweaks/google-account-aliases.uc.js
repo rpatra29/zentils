@@ -78,7 +78,7 @@
     const chooser = new URL("https://accounts.google.com/AccountChooser");
     chooser.searchParams.set("Email", email);
     chooser.searchParams.set("continue", destinations.get(service));
-    window.openTrustedLinkIn(chooser.href, "current");
+    window.openTrustedLinkIn(chooser.href, "tab", { inBackground: false });
   }
 
   function onAddressBarKey(event) {
