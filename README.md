@@ -33,6 +33,12 @@ Type `learn debug` and press Enter or click the Zentils result to see a tree of 
 
 The script keeps up to 100 recent routes in your local Zen profile. It learns on one HTTPS site at a time, from the selected tab, and skips private windows. It stores page titles and URL paths without query strings or fragments. Pick a site where the page paths work as direct links.
 
+### Jump to Tab
+
+Type `jump assignments` in the address bar and press Enter to focus an existing tab. You can use words from its title or URL. A single match opens immediately. If several tabs match, Zentils lets you pick one.
+
+Jump searches regular and pinned tabs across Spaces in the current Zen window. It leaves Essentials out of the results, and it does not need either alias tweak.
+
 ## 1. Download the files
 
 - Download the scripts you want from [`tweaks/`](tweaks/). On GitHub, open the script and click **Download raw file**.
