@@ -39,6 +39,12 @@ Type `jump assignments` in the address bar and press Enter to focus an existing 
 
 Jump searches regular and pinned tabs across Spaces in the current Zen window. It leaves Essentials out of the results, and it does not need either alias tweak.
 
+### Close the Detour
+
+Return to the tab where you started, type `ctd` in Zen’s address bar, and press Enter or click the Zentils result. Zen’s floating new-tab prompt works too while the starting tab is still selected. Review the tab list, then confirm to close the detour.
+
+Zentils follows Zen’s opener links, including tabs opened from other detour tabs. The starting tab, unrelated tabs, pinned tabs, and Essentials stay open. Only tabs with an opener chain back to the starting tab qualify, so a tab opened separately or restored without its opener won’t be included.
+
 ## 1. Download the files
 
 - Download the scripts you want from [`tweaks/`](tweaks/). On GitHub, open the script and click **Download raw file**.
