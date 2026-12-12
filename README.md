@@ -92,7 +92,7 @@ To add a rule, edit the `rules` array in `site-first-shortcuts.uc.js`. Use an ex
 
 ## Remove a tweak
 
-Delete its `.uc.js` file from the active profile’s `chrome/JS/` folder, then clear the startup cache from `about:support` to restart.
+Delete its `.uc.js` file from the active profile’s `chrome/JS/` folder, then clear the startup cache from `about:support` to restart. Leave the loader in place if you still use other tweaks.
 
 ## License
 
