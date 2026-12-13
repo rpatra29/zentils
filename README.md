@@ -47,6 +47,15 @@ Zentils follows Zen’s opener links, including tabs opened from other detour ta
 
 ## 1. Download the files
 
+Use this list to find the file for the tweak you want:
+
+- Sidebar Tab Shortcuts: [`sidebar-shortcuts.uc.js`](tweaks/sidebar-shortcuts.uc.js)
+- Site-first Shortcuts: [`site-first-shortcuts.uc.js`](tweaks/site-first-shortcuts.uc.js)
+- Google Account Aliases: [`google-account-aliases.uc.js`](tweaks/google-account-aliases.uc.js)
+- Learned Aliases: [`learned-aliases.uc.js`](tweaks/learned-aliases.uc.js)
+- Jump to Tab: [`jump-to-tab.uc.js`](tweaks/jump-to-tab.uc.js)
+- Close the Detour: [`close-the-detour.uc.js`](tweaks/close-the-detour.uc.js)
+
 - Download the scripts you want from [`tweaks/`](tweaks/). On GitHub, open the script and click **Download raw file**.
 - Download and extract [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig/archive/refs/heads/master.zip). The extracted folder contains `program` and `profile`. The scripts use fx-autoconfig to run inside Zen’s browser interface. See the [fx-autoconfig installation guide](https://github.com/MrOtherGuy/fx-autoconfig#install).
 
