@@ -99,6 +99,10 @@ With the site-first script installed, open an editable Google Doc and click in t
 
 To add a rule, edit the `rules` array in `site-first-shortcuts.uc.js`. Use an exact `origin`, a regular expression for the `path`, a lowercase character in `key`, the XUL `modifiers` (`accel` means Command on Mac or Ctrl on Windows), and the IDs of the conflicting Zen bindings in `browserKeys`. The script yields only bindings that match the rule's chord. After editing the installed copy, clear the startup cache and repeat the two-site check.
 
+## Update a tweak
+
+Replace the existing `.uc.js` file in the active profile’s `chrome/JS/` folder with the new download. Check that the browser did not save it under a different name or leave a second copy in `chrome/JS/`. Clear the startup cache from `about:support` to restart and load the update.
+
 ## Remove a tweak
 
 Delete its `.uc.js` file from the active profile’s `chrome/JS/` folder, then clear the startup cache from `about:support` to restart. Leave the loader in place if you still use other tweaks.
