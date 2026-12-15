@@ -93,6 +93,8 @@ In Zen, go back to `about:support`, click **Clear startup cache…**, and confir
 
 If the first shortcut still opens an Essential, reopen the profile folder from `about:support` and check that both `JS` and `utils` are inside **`Profiles/<your profile>/chrome/`**. If you put them in **`Profiles/chrome/`**, copy them into the active profile’s `chrome` folder and clear the startup cache again.
 
+If a shortcut stops working after you install another tweak, move the new `.uc.js` file out of `chrome/JS/` temporarily, clear the startup cache, and retry the shortcut. Keep the file outside that folder until you’re ready to re-enable it.
+
 ## Test or add a site rule
 
 With the site-first script installed, open an editable Google Doc and click in the document. Press **⌘⇧C** or **Ctrl+Shift+C**. The Word count dialog should open. Switch to another site and confirm the shortcut performs its usual Zen action there.
