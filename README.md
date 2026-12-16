@@ -99,7 +99,7 @@ If a shortcut stops working after you install another tweak, move the new `.uc.j
 
 With the site-first script installed, open an editable Google Doc and click in the document. Press **⌘⇧C** or **Ctrl+Shift+C**. The Word count dialog should open. Switch to another site and confirm the shortcut performs its usual Zen action there.
 
-To add a rule, edit the `rules` array in `site-first-shortcuts.uc.js`. Use an exact `origin`, a regular expression for the `path`, a lowercase character in `key`, the XUL `modifiers` (`accel` means Command on Mac or Ctrl on Windows), and the IDs of the conflicting Zen bindings in `browserKeys`. The script yields only bindings that match the rule's chord. After editing the installed copy, clear the startup cache and repeat the two-site check.
+To add a rule, edit the `rules` array in [`site-first-shortcuts.uc.js`](tweaks/site-first-shortcuts.uc.js). Use an exact `origin`, a regular expression for the `path`, a lowercase character in `key`, the XUL `modifiers` (`accel` means Command on Mac or Ctrl on Windows), and the IDs of the conflicting Zen bindings in `browserKeys`. The script yields only bindings that match the rule's chord. After editing the installed copy, clear the startup cache and repeat the two-site check.
 
 ## Update a tweak
 
