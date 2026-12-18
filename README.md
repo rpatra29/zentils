@@ -35,7 +35,7 @@ The script keeps up to 100 recent routes in your local Zen profile. It learns on
 
 ### Jump to Tab
 
-Type `jump assignments` in the address bar and press Enter to focus an existing tab. You can use words from its title or URL. A single match opens immediately. If several tabs match, Zentils lets you pick one.
+Type `jump assignments` in the address bar and press Enter to focus an existing tab. Search is case-insensitive, and every entered word must appear somewhere in the tab title, URL hostname, or URL path. A single match opens immediately. If several tabs match, Zentils lets you pick one.
 
 Jump searches regular and pinned tabs across Spaces in the current Zen window. It leaves Essentials out of the results, and it does not need either alias tweak.
 
