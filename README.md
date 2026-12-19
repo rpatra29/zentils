@@ -31,7 +31,7 @@ Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `
 
 Type `learn debug` and press Enter or click the Zentils result to see a tree of routes and how often each page was the destination. For a long tree, the full output is in the Browser Console after you run the command. Type `learn clear` to erase saved routes and aliases and turn learning off.
 
-The script keeps up to 100 recent routes in your local Zen profile. It learns on one HTTPS site at a time, from the selected tab, and skips private windows. It stores page titles and URL paths without query strings or fragments. Pick a site where the page paths work as direct links.
+The script keeps up to 100 recent routes in your local Zen profile. It learns on one HTTPS site at a time, from the selected tab, and skips private windows. Confirming `learn site` for a new site replaces previously learned routes and aliases. It stores page titles and URL paths without query strings or fragments. Pick a site where the page paths work as direct links.
 
 ### Jump to Tab
 
