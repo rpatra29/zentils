@@ -17,7 +17,7 @@ Gmail, Drive, and learned aliases all open their destinations in a new foregroun
 ### Google Account Aliases
 
 1. Open Gmail in the account you want to save. Press **⌘L** on Mac or **Ctrl+L** on Windows, type `gmail save`, and press Enter.
-2. Confirm the email Zentils found in the Gmail tab title, or enter it yourself. Confirm the suggested alias or type your own. A `.edu` address suggests `school`.
+2. Confirm the email Zentils found in the Gmail tab title, or enter it yourself. Confirm the suggested alias or type your own. A `.edu` address suggests `school`. Aliases are case-insensitive, must start with a letter, and may contain up to 32 letters, digits, or hyphens. The names `save` and `forget` are reserved.
 3. Type `gmail school` or `drive school` in the address bar to open that account. Google may prompt you to pick the account or sign in.
 
 Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `gmail save school` to start with a specific alias or `gmail forget school` to remove it. [Google Account Chooser URL format](https://github.com/google/site-kit-wp/issues/5453)
