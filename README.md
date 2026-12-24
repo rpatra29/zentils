@@ -56,7 +56,7 @@ Use this list to find the file for the tweak you want:
 - Jump to Tab: [`jump-to-tab.uc.js`](tweaks/jump-to-tab.uc.js)
 - Close the Detour: [`close-the-detour.uc.js`](tweaks/close-the-detour.uc.js)
 
-- Download the scripts you want from [`tweaks/`](tweaks/). On GitHub, open the script and click **Download raw file**.
+- Open each script you want from the list above, then click **Download raw file**. Save the `.uc.js` file for step 3.
 - Download and extract [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig/archive/refs/heads/master.zip). The extracted folder contains `program` and `profile`. The scripts use fx-autoconfig to run inside Zen’s browser interface. See the [fx-autoconfig installation guide](https://github.com/MrOtherGuy/fx-autoconfig#install).
 
 If fx-autoconfig already works in your active Zen profile, skip to [step 3](#3-install-the-scripts-in-your-active-profile).
