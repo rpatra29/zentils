@@ -41,7 +41,7 @@ Jump searches regular and pinned tabs across Spaces in the current Zen window. I
 
 ### Close the Detour
 
-Return to the tab where you started, type `ctd` in Zen’s address bar, and press Enter or click the Zentils result. Zen’s floating new-tab prompt works too while the starting tab is still selected. Review the tab list, then confirm to close the detour.
+Return to the tab where you started, type `ctd` in Zen’s address bar, and press Enter or click the Zentils result. Zen’s floating new-tab prompt works too while the starting tab is still selected. Review the tab list, then confirm to close the detour. If Zen finds no detour tabs, dismiss the alert and try `ctd` from the original tab that opened them.
 
 Zentils follows Zen’s opener links, including tabs opened from other detour tabs. The starting tab, unrelated tabs, pinned tabs, and Essentials stay open. Only tabs with an opener chain back to the starting tab qualify, so a tab opened separately or restored without its opener won’t be included.
 
