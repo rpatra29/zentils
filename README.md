@@ -29,7 +29,7 @@ Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `
 3. Type `learn suggested`. Choose a route, then approve it by entering a name such as `psych`. Previously approved destinations are omitted. If several routes lead to the same destination, Zentils suggests the most frequent one. Suggestions appear in descending order of visits.
 4. Type the exact alias and press Enter to open it in a new tab. Other text goes through Zen’s usual address-bar behavior.
 
-Learned aliases must be 3–32 characters long. Start with a letter and use only A–Z, digits, or hyphens. Zentils ignores capitalization.
+Learned aliases must be 3–32 characters long. Start with a letter and use only A–Z, digits, or hyphens. Zentils ignores capitalization. If the name is already in use, choose another name. The existing alias stays intact.
 
 Type `learn debug` and press Enter or click the Zentils result to see a tree of routes and how often each page was the destination. For a long tree, the full output is in the Browser Console after you run the command. Type `learn clear` and confirm the prompt to erase learned routes and aliases and turn learning off. Your Gmail and Drive aliases are stored separately.
 
