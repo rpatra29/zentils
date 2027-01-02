@@ -26,7 +26,7 @@ Aliases are stored in your Zen profile and shared between Gmail and Drive. Use `
 
 1. Open your Canvas dashboard, type `learn site` in Zen’s address bar, and confirm the site.
 2. Follow a route such as **Dashboard → Psychology → Assignments** in the same tab at least twice. Leave the destination selected for four seconds each time. Return to the dashboard to start another run.
-3. Type `learn suggested`. Choose a route, then approve it by entering a name such as `psych`. Previously approved destinations are omitted. If several routes lead to the same destination, Zentils suggests the most frequent one. Suggestions appear in descending order of visits.
+3. Type `learn suggested`. Choose a route, then approve it by entering a name such as `psych`. Previously approved destinations are omitted. If you repeatedly visit both a course page and its Assignments page along the same path, Zentils suggests the longer route and hides the shorter one. If several routes lead to the same destination, Zentils suggests the most frequent one. Suggestions appear in descending order of visits.
 4. Type the exact alias and press Enter to open it in a new tab. Other text goes through Zen’s usual address-bar behavior.
 
 Learned aliases must be 3–32 characters long. Start with a letter and use only A–Z, digits, or hyphens. Zentils ignores capitalization. If the name is already in use, choose another name. The existing alias stays intact.
